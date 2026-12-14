@@ -1,0 +1,259 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ship or Sink</title>
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="./runtime/fonts.css">
+<style>
+/* ACCENT = red means exposed/failing; green means fixed. */
+:root{--ground:#0b1020;--panel:#0f172a;--line:#1f2a44;--ink:#e5e7eb;--soft:#94a3b8;--red:#ef4444;--green:#22c55e;--mono:"DejaVu Sans Mono",ui-monospace,monospace;--font:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#main{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;color:var(--ink);font-family:var(--font);font-weight:500;
+ background:radial-gradient(1400px 900px at 50% -10%,#1b2a52 0%,#101934 38%,#0b1020 70%)}
+.scene{position:absolute;inset:0}.cam{position:absolute;inset:0}
+.panel{position:absolute;background:var(--panel);border:2px solid var(--line);border-radius:36px;box-shadow:0 60px 160px #0009}
+.mono{font-family:var(--mono);white-space:pre}
+/* s1 probe */
+#probe{left:150px;top:70px;width:1900px;height:740px}
+#req{position:absolute;left:90px;top:90px;font-size:62px;line-height:80px;color:var(--soft)}
+#req b{color:var(--ink);font-weight:700}
+#status{position:absolute;left:90px;top:200px;font-size:62px;line-height:80px;color:var(--red);font-weight:700}
+.key{position:absolute;font-size:58px;line-height:76px}
+.key .k{color:var(--soft)}.key.hot .k{color:var(--red);font-weight:700}
+.key .v{color:#475569}
+#say{position:absolute;left:0;top:870px;width:1920px;text-align:center;font-size:96px;line-height:120px;font-weight:600;letter-spacing:-2px;white-space:pre}
+/* input */
+.input{left:120px;top:330px;width:1680px;height:420px;border-radius:44px}
+.input .pr{position:absolute;left:96px;top:160px;font-size:96px;line-height:110px;color:var(--green);font-family:var(--mono)}
+.input .tx{position:absolute;left:196px;top:160px;font-size:96px;line-height:110px;color:var(--ink);font-family:var(--mono);white-space:pre}
+.input .ca{position:absolute;left:196px;top:166px;width:16px;height:100px;background:var(--ink)}
+/* s3 session */
+#sess{left:110px;top:70px;width:1760px;height:1600px}
+#ask{position:absolute;left:84px;top:70px;font-size:50px;line-height:64px;color:var(--soft)}
+#ask .g{color:var(--green)}
+#hdr{position:absolute;left:84px;top:160px;font-size:40px;line-height:56px;color:#64748b}
+#cnt{position:absolute;right:84px;top:160px;font-size:40px;line-height:56px;color:var(--red);font-weight:700;text-align:right}
+.row{position:absolute;left:84px;width:1590px;height:104px;border-radius:22px;background:#111a30;border:2px solid #2a1b26;display:flex;align-items:center;gap:30px;padding:0 34px;font-size:46px;font-weight:600;font-family:var(--font)}
+.chip{position:relative;flex:none;width:210px;height:52px}
+.chip span{position:absolute;inset:0;border-radius:10px;font-size:24px;font-weight:800;letter-spacing:2px;display:flex;align-items:center;justify-content:center;color:#0b1020}
+.chip .c{background:var(--red)}.chip .h{background:#f59e0b}.chip .f{background:var(--green)}
+#verdict{position:absolute;left:84px;top:1060px;font-size:64px;line-height:80px;font-weight:800;font-family:var(--font);white-space:pre}
+#verdict .s{color:var(--red)}#verdict .p{color:var(--green)}#verdict .t{color:var(--soft);font-weight:500}
+/* cards */
+.card{position:absolute;left:210px;top:85px;width:1500px;border-radius:32px;overflow:hidden;box-shadow:0 60px 160px #000b}
+.card svg{display:block;width:100%;height:auto}
+#boatShip{transform-box:fill-box;transform-origin:50% 60%}
+</style></head><body><div id="main">
+
+<section id="s1" class="scene"><div id="cam1" class="cam">
+ <div id="probe" class="panel" data-ui>
+  <div id="req" class="mono">GET <b>/rest/v1/profiles</b>?select=*</div>
+  <div id="status" class="mono">200 OK  · no login, public key only</div>
+  <div class="key mono" id="k1" style="left:90px;top:330px"><span class="k">"id"</span><span class="v">: ••••••••,</span></div>
+  <div class="key mono hot" id="k2" style="left:90px;top:420px"><span class="k">"email"</span><span class="v">: "•••••@•••••",</span></div>
+  <div class="key mono hot" id="k3" style="left:90px;top:510px"><span class="k">"full_name"</span><span class="v">: "••••• •••••",</span></div>
+  <div class="key mono" id="k4" style="left:90px;top:600px"><span class="k">"role"</span><span class="v">: "user"</span></div>
+ </div></div>
+ <div id="say">Anyone can read this.</div>
+</section>
+
+<section id="s2" class="scene"><div id="cam2" class="cam">
+ <div id="in1" class="panel input" data-ui><div class="pr">&gt;</div><div id="t1" class="tx">ship or sink?</div><div id="c1" class="ca"></div></div>
+</div></section>
+
+<section id="s3" class="scene"><div id="cam3" class="cam">
+ <div id="sess" class="panel" data-ui>
+  <div id="ask" class="mono"><span class="g">&gt;</span> ship or sink?</div>
+  <div id="hdr" class="mono">Checking tasklet · vite + supabase + openai</div>
+  <div id="cnt" class="mono"><span id="cn">0</span> critical</div>
+  <div id="r1" class="row" style="top:260px"><div class="chip"><span class="c">CRITICAL</span><span id="x1" class="f" style="visibility:hidden">FIXED</span></div><span>Anyone can read "profiles", emails included</span></div>
+<div id="r2" class="row" style="top:388px"><div class="chip"><span class="c">CRITICAL</span><span id="x2" class="f" style="visibility:hidden">FIXED</span></div><span>OpenAI key is served to every visitor</span></div>
+<div id="r3" class="row" style="top:516px"><div class="chip"><span class="c">CRITICAL</span><span id="x3" class="f" style="visibility:hidden">FIXED</span></div><span>Any visitor can make themselves admin</span></div>
+<div id="r4" class="row" style="top:644px"><div class="chip"><span class="c">CRITICAL</span><span id="x4" class="f" style="visibility:hidden">FIXED</span></div><span>Table "tasks" has no Row Level Security</span></div>
+<div id="r5" class="row" style="top:772px"><div class="chip"><span class="c">CRITICAL</span><span id="x5" class="f" style="visibility:hidden">FIXED</span></div><span>/.env is downloadable from the live site</span></div>
+<div id="r6" class="row" style="top:900px"><div class="chip"><span class="h">HIGH</span><span id="x6" class="f" style="visibility:hidden">FIXED</span></div><span>.env is committed to git</span></div>
+
+  <div id="verdict"><span id="vS"><span class="s">SINK</span>  <span class="t">Do not launch yet.</span></span><span id="vP" style="position:absolute;left:0;top:0"><span class="p">SHIP</span>  <span class="t">Nothing blocks the launch.</span></span></div>
+ </div></div></section>
+
+<section id="s4" class="scene"><div id="cam4" class="cam"><div id="cs" class="card" data-ui="captured"><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" >
+<defs>
+  <linearGradient id="bgboatSink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#2e0909"/></linearGradient>
+  <linearGradient id="seaboatSink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a" stop-opacity=".9"/><stop offset="1" stop-color="#0b1020"/></linearGradient>
+  <style>
+    text{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .big{font-size:132px;font-weight:900;letter-spacing:-4px}
+    .lbl{font-size:22px;fill:#cbd5e1}
+    .num{font-size:22px;font-weight:700}
+    .small{font-size:20px;fill:#94a3b8}
+  </style>
+</defs>
+<rect width="1200" height="630" fill="url(#bgboatSink)"/>
+<text x="60" y="86" font-size="26" font-weight="700" fill="#94a3b8" letter-spacing="6">SHIP OR SINK</text>
+<text x="60" y="128" font-size="30" font-weight="600">Tasklet (Lovable demo)</text>
+<text x="60" y="300" class="big" fill="#ef4444" style="fill:#ef4444">SINK</text>
+<text x="64" y="356" font-size="34" font-weight="700">0<tspan font-size="22" fill="#94a3b8">/100</tspan>  <tspan fill="#ef4444" style="fill:#ef4444">grade F</tspan></text>
+<text x="64" y="400" class="small">Found the leaks before launch. Patching now.</text>
+<g id="boatSink"><g transform="translate(70 478) rotate(0 130 40)">
+  <path d="M10 40 L250 40 L215 85 L45 85 Z" fill="#ef4444" opacity=".95"/>
+  <rect x="122" y="-38" width="6" height="78" fill="#e5e7eb"/>
+  <path d="M128 -36 L196 18 L128 18 Z" fill="#e5e7eb"/>
+</g></g>
+<path d="M0 548 Q 75 530 150 548 T 300 548 T 450 548 T 600 548 L600 630 L0 630 Z" fill="url(#seaboatSink)"/>
+<text x="700" y="186" font-size="22" font-weight="700" fill="#94a3b8" letter-spacing="3">LAUNCH CHECK</text>
+<text x="700" y="250" class="lbl">Secrets</text>
+  <rect x="860" y="234" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="234" width="6" height="18" rx="9" fill="#ef4444"/>
+  <text x="1140" y="250" class="num" text-anchor="end">0</text>
+<text x="700" y="302" class="lbl">Database</text>
+  <rect x="860" y="286" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="286" width="6" height="18" rx="9" fill="#ef4444"/>
+  <text x="1140" y="302" class="num" text-anchor="end">0</text>
+<text x="700" y="354" class="lbl">Auth</text>
+  <rect x="860" y="338" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="338" width="88" height="18" rx="9" fill="#ef4444"/>
+  <text x="1140" y="354" class="num" text-anchor="end">40</text>
+<text x="700" y="406" class="lbl">API</text>
+  <rect x="860" y="390" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="390" width="220.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="406" class="num" text-anchor="end">100</text>
+<text x="700" y="458" class="lbl">AI features</text>
+  <rect x="860" y="442" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="442" width="88" height="18" rx="9" fill="#ef4444"/>
+  <text x="1140" y="458" class="num" text-anchor="end">40</text>
+<text x="700" y="510" class="lbl">Front end</text>
+  <rect x="860" y="494" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="494" width="220.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="510" class="num" text-anchor="end">100</text>
+<text x="700" y="570" class="small">11 critical · 4 high · 2 medium open</text>
+<text x="1140" y="596" class="small" text-anchor="end">Free pre-launch check · github.com/soumyaswarrup/ship-or-sink</text>
+</svg></div></div></section>
+
+<section id="s5" class="scene"><div id="cam5" class="cam">
+ <div id="in2" class="panel input" data-ui><div class="pr">&gt;</div><div id="t2" class="tx">fix them</div><div id="c2" class="ca"></div></div>
+</div></section>
+
+<section id="s6" class="scene"><div id="cam6" class="cam"><div id="cp" class="card" data-ui="captured"><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" >
+<defs>
+  <linearGradient id="bgboatShip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#052e1a"/></linearGradient>
+  <linearGradient id="seaboatShip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a" stop-opacity=".9"/><stop offset="1" stop-color="#0b1020"/></linearGradient>
+  <style>
+    text{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .big{font-size:132px;font-weight:900;letter-spacing:-4px}
+    .lbl{font-size:22px;fill:#cbd5e1}
+    .num{font-size:22px;font-weight:700}
+    .small{font-size:20px;fill:#94a3b8}
+  </style>
+</defs>
+<rect width="1200" height="630" fill="url(#bgboatShip)"/>
+<text x="60" y="86" font-size="26" font-weight="700" fill="#94a3b8" letter-spacing="6">SHIP OR SINK</text>
+<text x="60" y="128" font-size="30" font-weight="600">Tasklet (Lovable demo)</text>
+<text x="60" y="300" class="big" fill="#22c55e" style="fill:#22c55e">SHIP</text>
+<text x="64" y="356" font-size="34" font-weight="700">95<tspan font-size="22" fill="#94a3b8">/100</tspan>  <tspan fill="#22c55e" style="fill:#22c55e">grade A</tspan></text>
+<text x="64" y="400" class="small">0 → 95 · fixed 18 issues incl. 11 critical before launch</text>
+<g id="boatShip"><g transform="translate(70 478) rotate(0 130 40)">
+  <path d="M10 40 L250 40 L215 85 L45 85 Z" fill="#22c55e" opacity=".95"/>
+  <rect x="122" y="-38" width="6" height="78" fill="#e5e7eb"/>
+  <path d="M128 -36 L196 18 L128 18 Z" fill="#e5e7eb"/>
+</g></g>
+<path d="M0 548 Q 75 530 150 548 T 300 548 T 450 548 T 600 548 L600 630 L0 630 Z" fill="url(#seaboatShip)"/>
+<text x="700" y="186" font-size="22" font-weight="700" fill="#94a3b8" letter-spacing="3">LAUNCH CHECK</text>
+<text x="700" y="250" class="lbl">Secrets</text>
+  <rect x="860" y="234" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="234" width="220.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="250" class="num" text-anchor="end">100</text>
+<text x="700" y="302" class="lbl">Database</text>
+  <rect x="860" y="286" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="286" width="198.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="302" class="num" text-anchor="end">90</text>
+<text x="700" y="354" class="lbl">Auth</text>
+  <rect x="860" y="338" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="338" width="220.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="354" class="num" text-anchor="end">100</text>
+<text x="700" y="406" class="lbl">API</text>
+  <rect x="860" y="390" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="390" width="220.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="406" class="num" text-anchor="end">100</text>
+<text x="700" y="458" class="lbl">AI features</text>
+  <rect x="860" y="442" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="442" width="220.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="458" class="num" text-anchor="end">100</text>
+<text x="700" y="510" class="lbl">Front end</text>
+  <rect x="860" y="494" width="220" height="18" rx="9" fill="#ffffff14"/>
+  <rect x="860" y="494" width="220.00000000000003" height="18" rx="9" fill="#22c55e"/>
+  <text x="1140" y="510" class="num" text-anchor="end">100</text>
+<text x="700" y="570" class="small">0 critical · 0 high · 1 medium open</text>
+<text x="1140" y="596" class="small" text-anchor="end">Free pre-launch check · github.com/soumyaswarrup/ship-or-sink</text>
+</svg></div></div></section>
+
+<section id="s7" class="scene"><div id="cam7" class="cam">
+ <div id="in3" class="panel input" data-ui style="left:60px;width:1800px"><div class="pr" style="left:70px;font-size:64px;top:178px">$</div><div id="t3" class="tx" style="left:140px;font-size:64px;top:178px;line-height:80px">npx skills add soumyaswarrup/ship-or-sink</div><div id="c3" class="ca" style="left:140px;top:182px;height:72px;width:12px"></div></div>
+</div></section>
+
+</div>
+<script src="./runtime/vendor/gsap.min.js"></script><script src="./runtime/motion.js"></script>
+<script>
+const M = Motion.film({ fps: 30, duration: 19, width: 1920, height: 1080, clock: 'smooth' });
+const scenes=['#s1','#s2','#s3','#s4','#s5','#s6','#s7'];
+M.cut(0,{show:['#s1'],hide:['#s2','#s3','#s4','#s5','#s6','#s7']});
+
+/* BEAT 1 HOOK 0-90: the real probe, mid-motion on frame 0 */
+M.camera('#cam1',[[0,{scale:1.18,x:-40,y:30}],[90,{scale:1.06,x:0,y:0}]],{origin:'600px 400px',ease:'glide'});
+M.cascade(['#k1','#k2','#k3','#k4'],{at:6,gaps:[4,4,4],fn:(el,f)=>M.enter(el,{at:f,frames:10,ease:'softLand',from:{y:34},smear:{axis:'y',px:20,frames:3}})});
+M.enter('#status',{at:2,frames:8,ease:'softLand',from:{x:-60}});
+M.words('#say',{at:34,mech:'rise',dist:70,gaps:[5,4,4],frames:12,ease:'softLand',accent:{color:'#ef4444',frames:20,word:0}});
+M.exit('#say',{at:82,frames:8,ease:'accelExit',to:{y:-50},hide:true});
+
+/* BEAT 2 TURN 90-150: the one sentence */
+M.cut(90,{hide:['#s1'],show:['#s2']});
+M.enter('#in1',{at:90,frames:10,ease:'softLand',from:{y:120,scale:.96}});
+M.type('#t1',{at:98,style:'prompt',seed:5,caret:'#c1',caretGap:6});
+M.press('#in1','#in1',{at:132,cursorDepth:1,targetDepth:.97,frames:3,release:true});
+M.exit('#in1',{at:140,frames:10,ease:'accelExit',to:{y:-260},hide:true});
+
+M.drift('#cam2',{prop:'scale',from:1,to:1.06,start:90,end:150});
+M.drift('#cam5',{prop:'scale',from:1,to:1.05,start:376,end:410});
+M.drift('#cam6',{prop:'scale',from:1,to:1.05,start:482,end:522});
+/* BEAT 3 PROOF 150-300: findings land */
+M.cut(150,{hide:['#s2'],show:['#s3']});
+M.enter('#ask',{at:150,frames:10,ease:'softLand',from:{y:260}});
+M.enter('#hdr',{at:156,frames:10,ease:'softLand',from:{y:30}});
+M.show('#cnt',156);
+const rows=['#r1','#r2','#r3','#r4','#r5','#r6'];
+const on=M.cascade(rows,{at:166,gaps:[16,16,16,16,16],fn:(el,f)=>M.enter(el,{at:f,frames:11,ease:'softLand',from:{x:-140},smear:{axis:'x',px:26,frames:3}})});
+M.count('#cn',{at:166,from:0,to:11,frames:96,round:true});
+M.camera('#cam3',[[150,{y:0}],[262,{y:-40}],[300,{y:-340,ease:'softInOut'}],[318,{y:-360}]],{origin:'960px 540px',ease:'glide'});
+
+/* BEAT 4 PROOF 300-375: verdict, then the real SINK card crashes in and its boat sinks */
+M.show('#verdict',296); M.hide('#vP',0);
+M.enter('#vS',{at:296,frames:10,ease:'softLand',from:{y:40}});
+M.cut(322,{hide:['#s3'],show:['#s4']});
+M.enter('#cs',{at:322,frames:14,ease:'snapSettle',from:{scale:1.9,blur:14}});
+M.tl.fromTo('#boatSink',{y:0,rotation:0,svgOrigin:'200 518'},{y:45,rotation:28,svgOrigin:'200 518',ease:M.ease.gentleIn,duration:M.f(30),immediateRender:false},M.f(338));
+M.mark(338,'show','boat sinks');
+M.drift('#cam4',{prop:'scale',from:1,to:1.04,start:322,end:376});
+
+/* BEAT 5 TURN 375-480: "fix them", rows flip, count steps down */
+M.cut(376,{hide:['#s4'],show:['#s5']});
+M.enter('#in2',{at:376,frames:8,ease:'softLand',from:{y:80}});
+M.type('#t2',{at:382,style:'prompt',seed:9,caret:'#c2',caretGap:6});
+M.press('#in2','#in2',{at:402,cursorDepth:1,targetDepth:.97,frames:3,release:true});
+M.cut(410,{hide:['#s5'],show:['#s3']});
+M.hide('#vS',410);
+M.camera('#cam3',[[410,{y:-40}],[452,{y:-120,ease:'glide'}],[470,{y:-360,ease:'softInOut'}]],{origin:'960px 540px'});
+const fixes=['#x1','#x2','#x3','#x4','#x5','#x6'];
+fixes.forEach((id,i)=>{const f=414+i*7; M.show(id,f); M.kf(rows[i],'opacity',[[f,1],[f+6,.55]]);});
+M.count('#cn',{at:414,from:11,to:0,frames:40,round:true});
+M.kf('#cnt','color',[[0,'#ef4444'],[454,'#ef4444'],[455,'#22c55e']]);
+M.show('#vP',462); M.enter('#vP',{at:462,frames:10,ease:'softLand',from:{y:40}});
+
+/* BEAT 6 PROOF 480-520: the real SHIP card, boat rises */
+M.cut(482,{hide:['#s3'],show:['#s6']});
+M.enter('#cp',{at:482,frames:12,ease:'softLand',from:{y:90,scale:.94}});
+M.kf('#boatShip','y',[[482,30],[500,0,'softLand']]);
+
+/* BEAT 7 CTA 520-570: the install line in the same input */
+M.cut(522,{hide:['#s6'],show:['#s7']});
+M.enter('#in3',{at:522,frames:8,ease:'softLand',from:{y:60}});
+M.type('#t3',{at:528,style:'fast',seed:3,caret:'#c3',caretGap:6});
+M.drift('#cam7',{prop:'scale',from:1,to:1.025,start:522,end:570});
+
+window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 24 }); });
+</script></body></html>
